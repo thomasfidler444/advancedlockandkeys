@@ -1,0 +1,1993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Automotive Locksmith & EEPROM Bench Suite</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --surface: #131822;
+    --surface-2: #1b2230;
+    --surface-3: #242d3f;
+    --border: #2c374e;
+    --border-bright: #435375;
+    --text: #eef2f7;
+    --text-dim: #9aa7bd;
+    --text-muted: #6c7a93;
+    --accent: #38bdf8;
+    --accent-dim: rgba(56, 189, 248, 0.16);
+    --amber: #fbbf24;
+    --amber-dim: rgba(251, 191, 36, 0.16);
+    --green: #34d399;
+    --green-dim: rgba(52, 211, 153, 0.16);
+    --red: #f87171;
+    --red-dim: rgba(248, 113, 113, 0.18);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --touch: 46px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.45;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .app-shell {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 12px 12px 48px;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(251,191,36,0.18));
+    border: 1px solid var(--border-bright);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .brand-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    margin: 0;
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin: 0;
+  }
+  .badge-offline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--green);
+    background: var(--green-dim);
+    border: 1px solid rgba(52,211,153,0.35);
+    padding: 5px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+
+  /* Primary Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .tab-btn {
+    appearance: none;
+    background: var(--surface);
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 10px;
+    min-height: 56px;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    text-align: center;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+  .tab-btn:hover { border-color: var(--border-bright); color: var(--text); }
+  .tab-btn.active {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: var(--text);
+    box-shadow: 0 0 0 1px rgba(56,189,248,0.25) inset;
+  }
+  .tab-btn .tab-title { font-size: 13.5px; font-weight: 700; line-height: 1.2; }
+  .tab-btn .tab-sub { font-size: 11px; color: var(--text-dim); font-weight: 500; }
+  .tab-btn.active .tab-sub { color: #bae6fd; }
+
+  @media (max-width: 600px) {
+    .tabs { grid-template-columns: 1fr; }
+    .tab-btn { flex-direction: row; justify-content: flex-start; padding: 12px 14px; min-height: 48px; gap: 10px; text-align: left; }
+    .tab-btn .tab-sub { margin-left: auto; }
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .card-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 0;
+  }
+  .card-hint {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin: 0;
+  }
+
+  /* Grid helpers */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 720px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+
+  /* Inputs & Controls */
+  label.field-label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 5px;
+  }
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%;
+    min-height: var(--touch);
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-family: var(--mono);
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  select { font-family: var(--sans); font-weight: 600; }
+  textarea { min-height: 82px; resize: vertical; line-height: 1.4; }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56,189,248,0.18); }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+  .input-row > input, .input-row > select { flex: 1; }
+
+  /* Buttons */
+  .btn {
+    appearance: none;
+    min-height: var(--touch);
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: background 0.12s, border-color 0.12s, transform 0.06s;
+  }
+  .btn:hover { background: var(--surface-3); border-color: var(--border-bright); }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--accent-dim); border-color: var(--accent); color: #e0f2fe; }
+  .btn-primary:hover { background: rgba(56,189,248,0.26); }
+  .btn-amber { background: var(--amber-dim); border-color: var(--amber); color: #fef3c7; }
+  .btn-amber:hover { background: rgba(251,191,36,0.26); }
+  .btn-green { background: var(--green-dim); border-color: var(--green); color: #d1fae5; }
+  .btn-danger { background: var(--red-dim); border-color: var(--red); color: #fee2e2; }
+  .btn-sm { min-height: 38px; padding: 6px 10px; font-size: 12.5px; }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* Segmented Control */
+  .seg {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 3px;
+    gap: 3px;
+  }
+  .seg button {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 14px;
+    min-height: 38px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s;
+  }
+  .seg button.active {
+    background: var(--accent);
+    color: #06131d;
+  }
+
+  /* Readout Boxes */
+  .readout {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+  }
+  .readout-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+  .readout-val {
+    font-family: var(--mono);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    word-break: break-all;
+  }
+  .readout-val.lg { font-size: 24px; }
+  .readout-val.accent { color: var(--accent); }
+  .readout-val.amber { color: var(--amber); }
+  .readout-val.green { color: var(--green); }
+  .readout-val.red { color: var(--red); }
+
+  /* Status Banners */
+  .banner {
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 13.5px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .banner.ok { background: var(--green-dim); border-color: rgba(52,211,153,0.45); color: #d1fae5; }
+  .banner.warn { background: var(--amber-dim); border-color: rgba(251,191,36,0.45); color: #fef3c7; }
+  .banner.err { background: var(--red-dim); border-color: rgba(248,113,113,0.5); color: #fee2e2; }
+  .banner.info { background: var(--accent-dim); border-color: rgba(56,189,248,0.4); color: #e0f2fe; }
+
+  /* Tolerance Gauge */
+  .gauge-wrap {
+    margin-top: 10px;
+  }
+  .gauge-track {
+    position: relative;
+    height: 14px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f87171 0%, #fbbf24 22%, #34d399 40%, #34d399 60%, #fbbf24 78%, #f87171 100%);
+    border: 1px solid var(--border);
+  }
+  .gauge-marker {
+    position: absolute;
+    top: -4px;
+    width: 6px;
+    height: 22px;
+    background: #fff;
+    border: 1px solid #000;
+    border-radius: 3px;
+    transform: translateX(-50%);
+    transition: left 0.12s ease-out;
+  }
+  .gauge-labels {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+  th, td {
+    padding: 9px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  th {
+    background: var(--surface-2);
+    color: var(--text-dim);
+    font-family: var(--sans);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr.match-row { background: var(--green-dim); }
+  tr.match-row td { color: #d1fae5; font-weight: 700; }
+  tr.half-row { background: var(--amber-dim); }
+  tr.half-row td { color: #fef3c7; font-weight: 700; }
+  .editable-cell {
+    width: 96px;
+    min-height: 36px !important;
+    padding: 4px 8px !important;
+    font-size: 13px !important;
+  }
+
+  /* Bitting Position Grid */
+  .bitting-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .pos-cell {
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .pos-cell.selected { border-color: var(--accent); background: var(--accent-dim); }
+  .pos-cell.invalid { border-color: var(--red); background: var(--red-dim); }
+  .pos-cell.unknown { border-color: var(--amber); }
+  .pos-num { font-size: 11px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; }
+  .pos-input {
+    width: 100%;
+    text-align: center;
+    min-height: 44px !important;
+    padding: 4px !important;
+    font-size: 19px !important;
+    font-weight: 700 !important;
+    background: var(--bg) !important;
+  }
+
+  /* Keypad */
+  .keypad {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .keypad .btn { min-width: 52px; font-family: var(--mono); font-size: 15px; font-weight: 700; }
+
+  /* Candidate list */
+  .tree-list {
+    max-height: 420px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+  }
+  .tree-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  .tree-item:last-child { border-bottom: none; }
+  .tree-item:hover { background: var(--surface-3); }
+  .tree-item.tested { opacity: 0.45; text-decoration: line-through; }
+  .tree-idx { font-family: var(--mono); font-size: 12px; color: var(--text-dim); width: 42px; flex-shrink: 0; }
+  .tree-code { font-family: var(--mono); font-size: 17px; font-weight: 700; letter-spacing: 0.12em; color: var(--accent); flex: 1; }
+  .tree-meta { font-family: var(--mono); font-size: 12px; color: var(--text-dim); text-align: right; }
+  .tree-check {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 2px solid var(--border-bright);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 14px;
+    color: var(--green);
+  }
+  .tree-item.tested .tree-check { background: var(--green-dim); border-color: var(--green); }
+
+  /* Pill tag */
+  .pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .pill.verified { background: var(--green-dim); color: var(--green); border: 1px solid rgba(52,211,153,0.4); }
+  .pill.custom { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(251,191,36,0.4); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%) translateY(20px);
+    background: #1f2937;
+    color: var(--text);
+    border: 1px solid var(--accent);
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 999;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .hidden { display: none !important; }
+  .mt-8 { margin-top: 8px; }
+  .mt-12 { margin-top: 12px; }
+  .mb-8 { margin-bottom: 8px; }
+  .mb-12 { margin-bottom: 12px; }
+  .copy-mini {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface-3);
+    color: var(--text-dim);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .copy-mini:hover { color: var(--text); border-color: var(--accent); }
+  .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="4" width="16" height="16" rx="2"/>
+          <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>
+          <circle cx="12" cy="12" r="2.5" stroke="#fbbf24"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="brand-title">Bench Calculator Suite</h1>
+        <p class="brand-sub">EEPROM Hex Tools · Caliper Depth-to-Cut · MACS Progression</p>
+      </div>
+    </div>
+    <span class="badge-offline"><span class="dot"></span>100% Offline</span>
+  </header>
+
+  <!-- Primary Tabs: Bench Converter FIRST & DEFAULT -->
+  <nav class="tabs" role="tablist" aria-label="Bench Calculators">
+    <button class="tab-btn active" role="tab" aria-selected="true" data-tab="converter" id="tabbtn-converter">
+      <span class="tab-title">1. Bench Converter</span>
+      <span class="tab-sub">Hex / Dec / Bin · Swap</span>
+    </button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="caliper" id="tabbtn-caliper">
+      <span class="tab-title">2. Caliper & Pin Calc</span>
+      <span class="tab-sub">Depth-to-Cut · Stack</span>
+    </button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="macs" id="tabbtn-macs">
+      <span class="tab-title">3. MACS & Tree</span>
+      <span class="tab-sub">Validator · Progress</span>
+    </button>
+  </nav>
+
+  <!-- ============================================================ -->
+  <!-- TAB 1: BENCH CONVERTER (DEFAULT ACTIVE)                      -->
+  <!-- ============================================================ -->
+  <section class="tab-panel active" id="panel-converter" role="tabpanel" aria-labelledby="tabbtn-converter">
+    <!-- Live Synced Base Converter -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Synced Base & ASCII Converter</h2>
+          <p class="card-hint">Type in any field to convert instantly across Hex, Unsigned/Signed Decimal, Binary, and ASCII.</p>
+        </div>
+        <div class="seg" role="group" aria-label="Signed Bit Width">
+          <button type="button" data-bits="8">8-bit</button>
+          <button type="button" data-bits="16" class="active">16-bit</button>
+          <button type="button" data-bits="32">32-bit</button>
+          <button type="button" data-bits="64">64-bit</button>
+        </div>
+      </div>
+
+      <div class="btn-group mb-12">
+        <button class="btn btn-sm" type="button" data-sample="0x4731">Sample: 0x4731</button>
+        <button class="btn btn-sm" type="button" data-sample="0x31473131">Sample: 1G11 (VIN)</button>
+        <button class="btn btn-sm" type="button" data-sample="0xFF80">Sample: -128 (16-bit)</button>
+        <button class="btn btn-sm btn-danger" type="button" id="conv-clear">Clear</button>
+      </div>
+
+      <div id="conv-error" class="banner err hidden"></div>
+
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="conv-hex">Hexadecimal <button class="copy-mini" type="button" data-copy-el="conv-hex">Copy</button></label>
+          <input type="text" id="conv-hex" placeholder="e.g. 47 31 or 0x1A2B" value="47 31">
+        </div>
+        <div>
+          <label class="field-label" for="conv-dec-u">Decimal (Unsigned) <button class="copy-mini" type="button" data-copy-el="conv-dec-u">Copy</button></label>
+          <input type="text" id="conv-dec-u" placeholder="e.g. 18225">
+        </div>
+        <div>
+          <label class="field-label" for="conv-dec-s">Decimal (Signed <span id="conv-bits-label">16</span>-bit) <button class="copy-mini" type="button" data-copy-el="conv-dec-s">Copy</button></label>
+          <input type="text" id="conv-dec-s" placeholder="Two's complement">
+        </div>
+        <div>
+          <label class="field-label" for="conv-ascii">ASCII Text <button class="copy-mini" type="button" data-copy-el="conv-ascii">Copy</button></label>
+          <input type="text" id="conv-ascii" placeholder="Printable ASCII">
+        </div>
+      </div>
+
+      <div class="mt-12">
+        <label class="field-label" for="conv-bin">Binary (Grouped by Nibble) <button class="copy-mini" type="button" data-copy-el="conv-bin">Copy</button></label>
+        <textarea id="conv-bin" style="min-height:60px;" placeholder="0100 0111 0011 0001"></textarea>
+      </div>
+    </div>
+
+    <!-- Endianness & Byte-Swap -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Endianness / Byte-Swap Helper</h2>
+          <p class="card-hint">Swap byte order for 16-bit/32-bit words or reverse an arbitrary EEPROM hex string.</p>
+        </div>
+      </div>
+      <label class="field-label" for="swap-input">Hex Byte String</label>
+      <input type="text" id="swap-input" placeholder="e.g. 47 31 46 35 31 45 30 39" value="47 31 46 35 31 45 30 39">
+      <div class="btn-group mt-8 mb-12">
+        <button class="btn btn-primary btn-sm" type="button" data-swap="pair16">Swap 16-bit Pairs</button>
+        <button class="btn btn-primary btn-sm" type="button" data-swap="dword32">Swap 32-bit Dwords</button>
+        <button class="btn btn-primary btn-sm" type="button" data-swap="reverse">Reverse All Bytes</button>
+        <button class="btn btn-sm" type="button" id="swap-from-conv">Pull from Converter</button>
+      </div>
+      <div class="grid-2">
+        <div class="readout">
+          <div class="readout-label">Swapped Hex (<span id="swap-mode-lbl">16-bit pairs</span>) <button class="copy-mini" type="button" data-copy-el="swap-output">Copy</button></div>
+          <div class="readout-val accent" id="swap-output">—</div>
+        </div>
+        <div class="readout">
+          <div class="readout-label">ASCII Preview (Orig → Swapped)</div>
+          <div class="readout-val" id="swap-ascii" style="font-size:15px;">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bitwise XOR & Checksum -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Bitwise XOR</h2>
+            <p class="card-hint">Repeats shorter byte mask across Input A.</p>
+          </div>
+        </div>
+        <label class="field-label" for="xor-a">Input A (Hex)</label>
+        <input type="text" id="xor-a" value="AA 55 12 34" placeholder="Hex bytes">
+        <label class="field-label mt-8" for="xor-b">Input B / Key (Hex)</label>
+        <input type="text" id="xor-b" value="FF" placeholder="Single byte or sequence">
+        <div class="readout mt-12">
+          <div class="readout-label">XOR Result (Hex) <button class="copy-mini" type="button" data-copy-el="xor-out-hex">Copy</button></div>
+          <div class="readout-val amber" id="xor-out-hex">—</div>
+        </div>
+        <div class="readout mt-8">
+          <div class="readout-label">XOR Result (Binary)</div>
+          <div class="readout-val" id="xor-out-bin" style="font-size:13px;">—</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">EEPROM Simple Checksum</h2>
+            <p class="card-hint">Enter space/comma/newline separated hex bytes.</p>
+          </div>
+        </div>
+        <label class="field-label" for="cs-input">Hex Byte Stream</label>
+        <textarea id="cs-input" placeholder="e.g. 01 02 03 A4 FF">01 02 03 A4 FF</textarea>
+        <div class="grid-2 mt-8">
+          <div class="readout">
+            <div class="readout-label">Byte Count</div>
+            <div class="readout-val" id="cs-count">0</div>
+          </div>
+          <div class="readout">
+            <div class="readout-label">8-bit XOR (LRC) <button class="copy-mini" type="button" data-copy-el="cs-lrc">Copy</button></div>
+            <div class="readout-val amber" id="cs-lrc">—</div>
+          </div>
+          <div class="readout">
+            <div class="readout-label">8-bit Sum (mod 256) <button class="copy-mini" type="button" data-copy-el="cs-sum8">Copy</button></div>
+            <div class="readout-val accent" id="cs-sum8">—</div>
+          </div>
+          <div class="readout">
+            <div class="readout-label">8-bit Two's Comp <button class="copy-mini" type="button" data-copy-el="cs-twos8">Copy</button></div>
+            <div class="readout-val green" id="cs-twos8">—</div>
+          </div>
+          <div class="readout">
+            <div class="readout-label">16-bit Sum (BE) <button class="copy-mini" type="button" data-copy-el="cs-sum16-be">Copy</button></div>
+            <div class="readout-val" id="cs-sum16-be">—</div>
+          </div>
+          <div class="readout">
+            <div class="readout-label">16-bit Sum (LE) <button class="copy-mini" type="button" data-copy-el="cs-sum16-le">Copy</button></div>
+            <div class="readout-val" id="cs-sum16-le">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- TAB 2: CALIPER DEPTH-TO-CUT & PIN CALCULATOR                 -->
+  <!-- ============================================================ -->
+  <section class="tab-panel" id="panel-caliper" role="tabpanel" aria-labelledby="tabbtn-caliper">
+    <!-- Shared Keyway + Global Unit Bar -->
+    <div class="card">
+      <div class="row-between">
+        <div style="flex:1; min-width:220px;">
+          <label class="field-label" for="cal-keyway">Active Keyway (Synced with MACS Tab)</label>
+          <select id="cal-keyway"></select>
+        </div>
+        <div>
+          <label class="field-label">Units</label>
+          <div class="seg" role="group" aria-label="Unit Toggle">
+            <button type="button" data-unit="mm" class="active">mm</button>
+            <button type="button" data-unit="in">inch</button>
+          </div>
+        </div>
+        <div>
+          <label class="field-label">Mode</label>
+          <div class="seg" role="group" aria-label="Caliper Mode">
+            <button type="button" data-calmode="depth" class="active">Depth-to-Cut</button>
+            <button type="button" data-calmode="pin">Pin Stack</button>
+          </div>
+        </div>
+      </div>
+      <div id="cal-spec-note" class="mt-8" style="font-size:12px; color:var(--text-dim);"></div>
+    </div>
+
+    <!-- Depth-to-Cut Mode -->
+    <div id="calmode-depth">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Caliper Measurement → Cut Depth</h2>
+            <p class="card-hint">Enter root-to-spine or groove-edge reading measured with digital calipers.</p>
+          </div>
+          <div style="width:150px;">
+            <label class="field-label" for="cal-tol">Tolerance (<span class="unit-lbl">mm</span>)</label>
+            <input type="number" step="any" id="cal-tol" value="0.08">
+          </div>
+        </div>
+
+        <div class="input-row mb-8">
+          <input type="number" step="any" id="cal-meas" value="8.35" style="font-size:24px; font-weight:700; color:var(--accent);">
+          <button class="btn" type="button" id="cal-nudge-down-lg">−Lg</button>
+          <button class="btn" type="button" id="cal-nudge-down-sm">−Sm</button>
+          <button class="btn" type="button" id="cal-nudge-up-sm">+Sm</button>
+          <button class="btn" type="button" id="cal-nudge-up-lg">+Lg</button>
+        </div>
+
+        <div class="grid-3 mt-12">
+          <div class="readout">
+            <div class="readout-label">Nearest Cut</div>
+            <div class="readout-val lg green" id="cal-res-cut">—</div>
+          </div>
+          <div class="readout">
+            <div class="readout-label">Nominal Depth</div>
+            <div class="readout-val lg accent" id="cal-res-nom">—</div>
+          </div>
+          <div class="readout">
+            <div class="readout-label">Variance (Δ)</div>
+            <div class="readout-val lg" id="cal-res-var">—</div>
+          </div>
+        </div>
+
+        <div class="gauge-wrap">
+          <div class="gauge-track">
+            <div class="gauge-marker" id="cal-gauge-marker" style="left:50%;"></div>
+          </div>
+          <div class="gauge-labels">
+            <span id="cal-g-min">Deeper</span>
+            <span id="cal-g-status">On Spec</span>
+            <span id="cal-g-max">Shallower</span>
+          </div>
+        </div>
+
+        <div id="cal-half-alert" class="banner warn mt-12 hidden"></div>
+      </div>
+
+      <!-- Editable Depth Chart -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Keyway Depth Chart (<span class="unit-lbl">mm</span>)</h2>
+            <p class="card-hint">Tap any value to fine-tune for your cutter calibration. Highlight shows active match.</p>
+          </div>
+          <button class="btn btn-sm" type="button" id="cal-reset-chart">Reset Preset Chart</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Cut #</th>
+                <th>Depth (<span class="unit-lbl">mm</span>)</th>
+                <th>Alt (<span class="alt-unit-lbl">in</span>)</th>
+                <th>Δ from Reading</th>
+              </tr>
+            </thead>
+            <tbody id="cal-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pin Stack Reverse-Engineering Mode -->
+    <div id="calmode-pin" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Pin Stack Reverse-Engineer</h2>
+            <p class="card-hint">Enter chamber bottom pin and master pin(s) to compute all valid operating & master key cuts.</p>
+          </div>
+          <select id="pin-system" style="width:auto; min-width:190px;">
+            <option value="custom">Custom Increment</option>
+            <option value="schlage">Schlage (0.015" / 0.381 mm)</option>
+            <option value="kwikset">Kwikset (0.023" / 0.584 mm)</option>
+            <option value="a2">SFIC A2 (0.0125" / 0.318 mm)</option>
+            <option value="auto025">Auto .025" (0.635 mm)</option>
+            <option value="auto020">Auto .020" (0.508 mm)</option>
+          </select>
+        </div>
+
+        <div class="grid-3 mb-12">
+          <div>
+            <label class="field-label" for="pin-base">0/1-Cut Base Length (<span class="unit-lbl">mm</span>)</label>
+            <input type="number" step="any" id="pin-base" value="4.19">
+          </div>
+          <div>
+            <label class="field-label" for="pin-inc">Depth Increment (<span class="unit-lbl">mm</span>)</label>
+            <input type="number" step="any" id="pin-inc" value="0.381">
+          </div>
+          <div>
+            <label class="field-label" for="pin-base-cut">Base Cut Number</label>
+            <input type="number" step="1" id="pin-base-cut" value="0">
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <label class="field-label" for="pin-bottom">Bottom Pin Length (<span class="unit-lbl">mm</span>)</label>
+            <input type="number" step="any" id="pin-bottom" value="5.334">
+          </div>
+          <div>
+            <label class="field-label" for="pin-masters">Master Pin(s) (comma-sep, <span class="unit-lbl">mm</span>)</label>
+            <input type="text" id="pin-masters" value="0.762, 0.762" placeholder="e.g. 0.762 or 0.030, 0.060">
+          </div>
+          <div>
+            <label class="field-label" for="pin-total">Optional Total Stack (<span class="unit-lbl">mm</span>)</label>
+            <input type="text" id="pin-total" placeholder="Auto if blank">
+          </div>
+        </div>
+
+        <div class="grid-3 mt-12">
+          <div class="readout">
+            <div class="readout-label">Total Stack Height</div>
+            <div class="readout-val accent" id="pin-out-total">—</div>
+          </div>
+          <div class="readout">
+            <div class="readout-label">User (Bottom) Cut</div>
+            <div class="readout-val green" id="pin-out-user">—</div>
+          </div>
+          <div class="readout">
+            <div class="readout-label">Valid Shear Cuts</div>
+            <div class="readout-val amber" id="pin-out-count">—</div>
+          </div>
+        </div>
+
+        <div class="table-wrap mt-12">
+          <table>
+            <thead>
+              <tr>
+                <th>Shear Combination</th>
+                <th>Cumulative Height</th>
+                <th>Computed Cut</th>
+                <th>Variance</th>
+              </tr>
+            </thead>
+            <tbody id="pin-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- TAB 3: MACS VALIDATOR & CUTTING-TREE BUILDER                 -->
+  <!-- ============================================================ -->
+  <section class="tab-panel" id="panel-macs" role="tabpanel" aria-labelledby="tabbtn-macs">
+    <!-- Keyway Preset & Custom Config -->
+    <div class="card">
+      <div class="grid-4">
+        <div style="grid-column: span 1;">
+          <label class="field-label" for="macs-keyway">Keyway Preset</label>
+          <select id="macs-keyway"></select>
+        </div>
+        <div>
+          <label class="field-label" for="macs-spaces">Positions (Spaces)</label>
+          <input type="number" id="macs-spaces" min="1" max="12" value="8">
+        </div>
+        <div>
+          <label class="field-label" for="macs-minmax">Min / Max Depth</label>
+          <div class="input-row">
+            <input type="number" id="macs-min" min="0" max="9" value="1" aria-label="Min depth">
+            <input type="number" id="macs-max" min="1" max="10" value="5" aria-label="Max depth">
+          </div>
+        </div>
+        <div>
+          <label class="field-label" for="macs-rule">MACS Rule (Max Δ)</label>
+          <input type="number" id="macs-rule" min="1" max="9" value="2">
+        </div>
+      </div>
+      <div id="macs-spec-note" class="mt-8" style="font-size:12px; color:var(--text-dim);"></div>
+    </div>
+
+    <!-- Interactive Bitting Entry -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Bitting Entry & Instant MACS Check</h2>
+          <p class="card-hint">Tap a space or use the keypad. Supports exact cuts (<code>3</code>), half-cuts (<code>2.5</code> / <code>2/3</code>), and unknowns (<code>?</code>).</p>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-sm" type="button" id="macs-demo">Load Door Example</button>
+          <button class="btn btn-sm btn-danger" type="button" id="macs-clear">All ?</button>
+        </div>
+      </div>
+
+      <div class="input-row mb-12">
+        <input type="text" id="macs-quick-text" placeholder="Type/paste bitting e.g. ??312421 or 2.5,3,?,1,2,4,2,1">
+        <button class="btn btn-primary" type="button" id="macs-apply-text">Apply</button>
+      </div>
+
+      <div class="bitting-grid" id="bitting-grid"></div>
+
+      <div class="keypad" id="macs-keypad" aria-label="Bitting Keypad"></div>
+
+      <div id="macs-status" class="banner ok">Enter cuts to validate against the MACS rule.</div>
+    </div>
+
+    <!-- Cutting Tree Builder -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Progressive Cutting-Tree Builder</h2>
+          <p class="card-hint">Ordered shallowest-to-deepest (lowest cut sum first) to progress one test blank without waste.</p>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-sm btn-primary" type="button" id="tree-generate">Build Tree</button>
+          <button class="btn btn-sm" type="button" id="tree-hide-tested">Hide Tested</button>
+          <button class="btn btn-sm" type="button" id="tree-copy">Copy List</button>
+          <button class="btn btn-sm btn-amber" type="button" id="tree-export">Export CSV</button>
+        </div>
+      </div>
+
+      <div id="tree-summary" class="banner info"></div>
+      <div class="tree-list" id="tree-list"></div>
+    </div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function() {
+  "use strict";
+
+  const IN_TO_MM = 25.4;
+
+  /* Preset keyway specs grounded in public locksmith charts.
+     `verified`: true when root depths come directly from published charts in this session;
+     false when depth table values are editable template defaults pending caliper/card verification. */
+  const PRESETS = [
+    {
+      id: "ford_h75",
+      name: "Ford H75 (8-Cut Edge · CX101)",
+      spaces: 8, min: 1, max: 5, macs: 2,
+      verified: true,
+      note: "Verified specs: 8 spaces, Depths 1–5 (1=.354\", 2=.329\", 3=.304\", 4=.279\", 5=.254\", .025\" incr). Door typically holds 6 wafers (1–6 or 2–7).",
+      depthsIn: { 1: 0.354, 2: 0.329, 3: 0.304, 4: 0.279, 5: 0.254 }
+    },
+    {
+      id: "gm_hu100_8",
+      name: "GM HU100 (8-Cut Laser · Z0001–Z6000)",
+      spaces: 8, min: 1, max: 4, macs: 3,
+      verified: true,
+      note: "Verified depths: 1=.276\", 2=.253\", 3=.225\", 4=.194\" (variable .6/.7/.8 mm incr, right track active). Public MACS listed as None (set to 3 here; adjust freely).",
+      depthsIn: { 1: 0.276, 2: 0.253, 3: 0.225, 4: 0.194 }
+    },
+    {
+      id: "gm_hu100_10",
+      name: "GM HU100 (10-Cut Laser)",
+      spaces: 10, min: 1, max: 5, macs: 4,
+      verified: true,
+      note: "Verified depths: 1=.292\", 2=.272\", 3=.253\", 4=.233\", 5=.214\" (.0197\" / 0.5 mm incr). Public MACS listed as None (set to 4 here; adjust freely).",
+      depthsIn: { 1: 0.292, 2: 0.272, 3: 0.253, 4: 0.233, 5: 0.214 }
+    },
+    {
+      id: "honda_hon66",
+      name: "Honda HON66 (Laser · 1–6 Depths)",
+      spaces: 5, min: 1, max: 6, macs: 4,
+      verified: true,
+      note: "Verified specs: Depths 1–6 (1=.312\", 2=.298\", 3=.283\", 4=.269\", 5=.255\", 6=.241\", .0142\" incr), MACS 4. Spaces 1–5 active (some series display 6).",
+      depthsIn: { 1: 0.312, 2: 0.298, 3: 0.283, 4: 0.269, 5: 0.255, 6: 0.241 }
+    },
+    {
+      id: "toyota_toy48",
+      name: "Toyota / Lexus TOY48 (Laser · Groove Offset)",
+      spaces: 5, min: 1, max: 5, macs: 2,
+      verified: true,
+      note: "Verified groove-cut depths (measured from edge): 1=.024\", 2=.047\", 3=.071\", 4=.095\", 5=.118\" (.0236\" / 0.6 mm incr), MACS 2.",
+      depthsIn: { 1: 0.024, 2: 0.047, 3: 0.071, 4: 0.095, 5: 0.118 }
+    },
+    {
+      id: "gm_b106",
+      name: "GM B106 (10-Cut Edge · G0001–G3631)",
+      spaces: 10, min: 1, max: 5, macs: 3,
+      verified: false,
+      note: "10 spaces, Depths 1–5 confirmed. Root depths below are an editable template — verify against your space & depth key or caliper reading.",
+      depthsIn: { 1: 0.310, 2: 0.286, 3: 0.262, 4: 0.238, 5: 0.214 }
+    },
+    {
+      id: "ford_hu101",
+      name: "Ford HU101 (10-Cut Laser)",
+      spaces: 10, min: 1, max: 5, macs: 3,
+      verified: false,
+      note: "10 spaces, Depths 1–5 confirmed (series 10001–11500). Root depths below are an editable template — adjust to match your cutter/card.",
+      depthsIn: { 1: 0.285, 2: 0.260, 3: 0.235, 4: 0.210, 5: 0.185 }
+    },
+    {
+      id: "toyota_toy43",
+      name: "Toyota TOY43 / TR47 (10-Cut Edge · CF208)",
+      spaces: 10, min: 1, max: 4, macs: 2,
+      verified: false,
+      note: "CF208 MACS 2 confirmed (door wafers 3–10, ignition 1–10). Depth table below is an editable template — adjust to match your blank/card.",
+      depthsIn: { 1: 0.320, 2: 0.296, 3: 0.272, 4: 0.248 }
+    },
+    {
+      id: "custom",
+      name: "Custom Keyway",
+      spaces: 8, min: 1, max: 5, macs: 2,
+      verified: false,
+      note: "Define your own positions, min/max depth, MACS rule, and caliper depth chart values.",
+      depthsIn: { 1: 0.350, 2: 0.325, 3: 0.300, 4: 0.275, 5: 0.250 }
+    }
+  ];
+
+  // App state
+  const state = {
+    unit: "mm",
+    bits: 16,
+    keywayId: "ford_h75",
+    spaces: 8,
+    minDepth: 1,
+    maxDepth: 5,
+    macs: 2,
+    depthsMm: {},
+    bitting: ["?", "?", "3", "1", "2", "4", "2", "1"],
+    selectedPos: 0,
+    hideTested: false,
+    testedSet: new Set(),
+    lastCandidates: [],
+    swapMode: "pair16"
+  };
+
+  // Helpers
+  const $ = (id) => document.getElementById(id);
+  let toastTimer = null;
+  function toast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+  }
+
+  function copyText(txt, label) {
+    if (!txt) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => toast(label || "Copied!")).catch(() => fallbackCopy(txt, label));
+    } else {
+      fallbackCopy(txt, label);
+    }
+  }
+  function fallbackCopy(txt, label) {
+    const ta = document.createElement("textarea");
+    ta.value = txt;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); toast(label || "Copied!"); } catch (e) { toast("Copy failed"); }
+    document.body.removeChild(ta);
+  }
+
+  function cleanHex(str) {
+    return (str || "").replace(/0x/gi, "").replace(/[^0-9a-fA-F]/g, "").toUpperCase();
+  }
+  function hexToBytes(str) {
+    let h = cleanHex(str);
+    if (!h) return [];
+    if (h.length % 2 === 1) h = "0" + h;
+    const out = [];
+    for (let i = 0; i < h.length; i += 2) out.push(parseInt(h.slice(i, i + 2), 16));
+    return out;
+  }
+  function bytesToHex(bytes, sep = " ") {
+    return bytes.map(b => b.toString(16).toUpperCase().padStart(2, "0")).join(sep);
+  }
+  function bytesToAscii(bytes) {
+    return bytes.map(b => (b >= 32 && b <= 126) ? String.fromCharCode(b) : ".").join("");
+  }
+  function formatBin(valBig, minBits) {
+    let b = valBig.toString(2);
+    const padLen = Math.max(minBits, Math.ceil(b.length / 4) * 4);
+    b = b.padStart(padLen, "0");
+    return b.replace(/(.{4})/g, "$1 ").trim();
+  }
+
+  /* ============================================================== */
+  /* TABS                                                           */
+  /* ============================================================== */
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.tab;
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        const active = b.dataset.tab === target;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      document.querySelectorAll(".tab-panel").forEach(p => {
+        p.classList.toggle("active", p.id === "panel-" + target);
+      });
+    });
+  });
+
+  // Delegated copy buttons
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-copy-el]");
+    if (!btn) return;
+    const target = $(btn.dataset.copyEl);
+    if (!target) return;
+    const val = (target.tagName === "INPUT" || target.tagName === "TEXTAREA") ? target.value : target.textContent;
+    copyText(val.trim(), "Copied to clipboard");
+  });
+
+  /* ============================================================== */
+  /* TAB 1: BENCH CONVERTER                                         */
+  /* ============================================================== */
+  const convHex = $("conv-hex");
+  const convDecU = $("conv-dec-u");
+  const convDecS = $("conv-dec-s");
+  const convBin = $("conv-bin");
+  const convAscii = $("conv-ascii");
+  const convErr = $("conv-error");
+
+  function showConvError(msg) {
+    if (!msg) { convErr.classList.add("hidden"); return; }
+    convErr.textContent = msg;
+    convErr.classList.remove("hidden");
+  }
+
+  function bigToSigned(val, bits) {
+    const b = BigInt(bits);
+    const mask = (1n << b) - 1n;
+    const v = val & mask;
+    const signBit = 1n << (b - 1n);
+    return (v & signBit) ? v - (1n << b) : v;
+  }
+
+  function syncFromBig(val, source) {
+    showConvError("");
+    if (val === null) {
+      if (source !== "hex") convHex.value = "";
+      if (source !== "decu") convDecU.value = "";
+      if (source !== "decs") convDecS.value = "";
+      if (source !== "bin") convBin.value = "";
+      if (source !== "ascii") convAscii.value = "";
+      return;
+    }
+    const maxMask = (1n << BigInt(state.bits)) - 1n;
+    let hexStr = val.toString(16).toUpperCase();
+    if (hexStr.length % 2 === 1) hexStr = "0" + hexStr;
+    const spacedHex = hexStr.replace(/(.{2})/g, "$1 ").trim();
+    const bytes = hexToBytes(hexStr);
+
+    if (source !== "hex") convHex.value = spacedHex;
+    if (source !== "decu") convDecU.value = val.toString(10);
+    if (source !== "decs") convDecS.value = bigToSigned(val & maxMask, state.bits).toString(10);
+    if (source !== "bin") convBin.value = formatBin(val, Math.min(state.bits, Math.max(8, bytes.length * 8)));
+    if (source !== "ascii") convAscii.value = bytesToAscii(bytes);
+  }
+
+  convHex.addEventListener("input", () => {
+    const h = cleanHex(convHex.value);
+    if (!h) { syncFromBig(null, "hex"); return; }
+    try { syncFromBig(BigInt("0x" + h), "hex"); } catch (e) { showConvError("Invalid hex input."); }
+  });
+  convDecU.addEventListener("input", () => {
+    const s = convDecU.value.replace(/[^0-9]/g, "");
+    if (!s) { syncFromBig(null, "decu"); return; }
+    try { syncFromBig(BigInt(s), "decu"); } catch (e) { showConvError("Invalid unsigned decimal."); }
+  });
+  convDecS.addEventListener("input", () => {
+    const raw = convDecS.value.trim();
+    if (!raw || raw === "-") return;
+    if (!/^-?\d+$/.test(raw)) { showConvError("Signed decimal accepts digits and optional leading '-'."); return; }
+    try {
+      let v = BigInt(raw);
+      const mask = (1n << BigInt(state.bits)) - 1n;
+      if (v < 0n) v = ((1n << BigInt(state.bits)) + v) & mask;
+      else v = v & mask;
+      syncFromBig(v, "decs");
+    } catch (e) { showConvError("Out of range for signed conversion."); }
+  });
+  convBin.addEventListener("input", () => {
+    const b = convBin.value.replace(/[^01]/g, "");
+    if (!b) { syncFromBig(null, "bin"); return; }
+    try { syncFromBig(BigInt("0b" + b), "bin"); } catch (e) { showConvError("Invalid binary input."); }
+  });
+  convAscii.addEventListener("input", () => {
+    const txt = convAscii.value;
+    if (!txt) { syncFromBig(null, "ascii"); return; }
+    const bytes = [];
+    for (let i = 0; i < txt.length; i++) bytes.push(txt.charCodeAt(i) & 0xFF);
+    syncFromBig(BigInt("0x" + bytesToHex(bytes, "")), "ascii");
+  });
+
+  document.querySelectorAll("[data-bits]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.bits = parseInt(btn.dataset.bits, 10);
+      $("conv-bits-label").textContent = String(state.bits);
+      document.querySelectorAll("[data-bits]").forEach(b => b.classList.toggle("active", b === btn));
+      convHex.dispatchEvent(new Event("input"));
+    });
+  });
+
+  document.querySelectorAll("[data-sample]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      convHex.value = btn.dataset.sample;
+      convHex.dispatchEvent(new Event("input"));
+    });
+  });
+
+  $("conv-clear").addEventListener("click", () => syncFromBig(null, "none"));
+
+  // Byte-Swap
+  function updateSwap() {
+    const bytes = hexToBytes($("swap-input").value);
+    if (!bytes.length) {
+      $("swap-output").textContent = "—";
+      $("swap-ascii").textContent = "—";
+      return;
+    }
+    let out = [];
+    let lbl = "";
+    if (state.swapMode === "pair16") {
+      lbl = "16-bit pairs";
+      const arr = bytes.slice();
+      if (arr.length % 2 === 1) arr.unshift(0);
+      for (let i = 0; i < arr.length; i += 2) out.push(arr[i + 1], arr[i]);
+    } else if (state.swapMode === "dword32") {
+      lbl = "32-bit dwords";
+      const arr = bytes.slice();
+      while (arr.length % 4 !== 0) arr.unshift(0);
+      for (let i = 0; i < arr.length; i += 4) out.push(arr[i + 3], arr[i + 2], arr[i + 1], arr[i]);
+    } else {
+      lbl = "reversed";
+      out = bytes.slice().reverse();
+    }
+    $("swap-mode-lbl").textContent = lbl;
+    $("swap-output").textContent = bytesToHex(out);
+    $("swap-ascii").textContent = bytesToAscii(bytes) + "  →  " + bytesToAscii(out);
+  }
+  $("swap-input").addEventListener("input", updateSwap);
+  document.querySelectorAll("[data-swap]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.swapMode = btn.dataset.swap;
+      updateSwap();
+    });
+  });
+  $("swap-from-conv").addEventListener("click", () => {
+    $("swap-input").value = convHex.value;
+    updateSwap();
+    toast("Pulled hex from converter");
+  });
+
+  // XOR
+  function updateXor() {
+    const a = hexToBytes($("xor-a").value);
+    const b = hexToBytes($("xor-b").value);
+    if (!a.length || !b.length) {
+      $("xor-out-hex").textContent = "—";
+      $("xor-out-bin").textContent = "—";
+      return;
+    }
+    const res = a.map((byte, idx) => byte ^ b[idx % b.length]);
+    $("xor-out-hex").textContent = bytesToHex(res);
+    $("xor-out-bin").textContent = res.map(v => v.toString(2).padStart(8, "0")).join(" ");
+  }
+  $("xor-a").addEventListener("input", updateXor);
+  $("xor-b").addEventListener("input", updateXor);
+
+  // Checksum
+  function updateChecksum() {
+    const bytes = hexToBytes($("cs-input").value);
+    $("cs-count").textContent = String(bytes.length);
+    if (!bytes.length) {
+      ["cs-lrc", "cs-sum8", "cs-twos8", "cs-sum16-be", "cs-sum16-le"].forEach(id => $(id).textContent = "—");
+      return;
+    }
+    let sum = 0;
+    let lrc = 0;
+    for (const b of bytes) { sum += b; lrc ^= b; }
+    const sum8 = sum & 0xFF;
+    const twos8 = ((~sum8) + 1) & 0xFF;
+    const sum16 = sum & 0xFFFF;
+    const hi = (sum16 >> 8) & 0xFF;
+    const lo = sum16 & 0xFF;
+    $("cs-lrc").textContent = "0x" + lrc.toString(16).toUpperCase().padStart(2, "0");
+    $("cs-sum8").textContent = "0x" + sum8.toString(16).toUpperCase().padStart(2, "0");
+    $("cs-twos8").textContent = "0x" + twos8.toString(16).toUpperCase().padStart(2, "0");
+    $("cs-sum16-be").textContent = bytesToHex([hi, lo]);
+    $("cs-sum16-le").textContent = bytesToHex([lo, hi]);
+  }
+  $("cs-input").addEventListener("input", updateChecksum);
+
+  /* ============================================================== */
+  /* SHARED KEYWAY PRESET LOADER                                    */
+  /* ============================================================== */
+  function populateKeywaySelects() {
+    const opts = PRESETS.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
+    $("cal-keyway").innerHTML = opts;
+    $("macs-keyway").innerHTML = opts;
+  }
+
+  function applyPreset(id, resetBitting = false) {
+    const p = PRESETS.find(x => x.id === id) || PRESETS[0];
+    state.keywayId = p.id;
+    state.spaces = p.spaces;
+    state.minDepth = p.min;
+    state.maxDepth = p.max;
+    state.macs = p.macs;
+    state.depthsMm = {};
+    for (let d = p.min; d <= p.max; d++) {
+      const valIn = p.depthsIn[d];
+      state.depthsMm[d] = (typeof valIn === "number") ? +(valIn * IN_TO_MM).toFixed(3) : +( (8.5 - (d - p.min) * 0.6).toFixed(3) );
+    }
+
+    $("cal-keyway").value = p.id;
+    $("macs-keyway").value = p.id;
+    $("macs-spaces").value = p.spaces;
+    $("macs-min").value = p.min;
+    $("macs-max").value = p.max;
+    $("macs-rule").value = p.macs;
+
+    const pill = p.verified
+      ? `<span class="pill verified">Verified Chart</span> `
+      : `<span class="pill custom">Editable Template</span> `;
+    $("cal-spec-note").innerHTML = pill + p.note;
+    $("macs-spec-note").innerHTML = pill + p.note;
+
+    // Seed caliper measurement near cut 2 for immediate live readout
+    const sampleCut = Math.min(p.max, p.min + 1);
+    const seedMm = state.depthsMm[sampleCut] || 6.0;
+    $("cal-meas").value = state.unit === "mm" ? seedMm.toFixed(2) : (seedMm / IN_TO_MM).toFixed(3);
+
+    // Resize or reset bitting array
+    if (resetBitting) {
+      state.bitting = Array.from({ length: state.spaces }, (_, i) => {
+        if (i < 2) return "?";
+        const span = Math.max(1, state.maxDepth - state.minDepth);
+        return String(state.minDepth + ((i * 2) % (span + 1)));
+      });
+      state.testedSet.clear();
+    } else {
+      while (state.bitting.length < state.spaces) state.bitting.push("?");
+      state.bitting = state.bitting.slice(0, state.spaces);
+    }
+
+    renderCaliperTable();
+    updateCaliperMatch();
+    renderBittingUI();
+    renderKeypad();
+    validateMacs();
+    buildTree();
+  }
+
+  $("cal-keyway").addEventListener("change", (e) => applyPreset(e.target.value, false));
+  $("macs-keyway").addEventListener("change", (e) => applyPreset(e.target.value, false));
+
+  /* ============================================================== */
+  /* TAB 2: CALIPER DEPTH-TO-CUT & PIN CALCULATOR                   */
+  /* ============================================================== */
+  function fmtUnit(mmVal, unit = state.unit) {
+    if (unit === "mm") return mmVal.toFixed(3) + " mm";
+    return (mmVal / IN_TO_MM).toFixed(4) + '"';
+  }
+  function toDisplayNum(mmVal) {
+    return state.unit === "mm" ? +mmVal.toFixed(3) : +(mmVal / IN_TO_MM).toFixed(4);
+  }
+  function fromDisplayNum(num) {
+    return state.unit === "mm" ? num : num * IN_TO_MM;
+  }
+
+  // Unit toggle
+  document.querySelectorAll("[data-unit]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const next = btn.dataset.unit;
+      if (next === state.unit) return;
+      const factor = next === "in" ? (1 / IN_TO_MM) : IN_TO_MM;
+      const dec = next === "in" ? 4 : 3;
+
+      // Convert caliper & tolerance inputs
+      const m = parseFloat($("cal-meas").value);
+      if (!isNaN(m)) $("cal-meas").value = (m * factor).toFixed(dec);
+      const t = parseFloat($("cal-tol").value);
+      if (!isNaN(t)) $("cal-tol").value = (t * factor).toFixed(next === "in" ? 4 : 2);
+
+      // Convert pin inputs
+      ["pin-base", "pin-inc", "pin-bottom", "pin-total"].forEach(id => {
+        const v = parseFloat($(id).value);
+        if (!isNaN(v)) $(id).value = (v * factor).toFixed(dec);
+      });
+      const masters = $("pin-masters").value.split(",").map(s => parseFloat(s.trim())).filter(n => !isNaN(n));
+      if (masters.length) $("pin-masters").value = masters.map(n => (n * factor).toFixed(dec)).join(", ");
+
+      state.unit = next;
+      document.querySelectorAll("[data-unit]").forEach(b => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".unit-lbl").forEach(el => el.textContent = next === "mm" ? "mm" : "in");
+      document.querySelectorAll(".alt-unit-lbl").forEach(el => el.textContent = next === "mm" ? "in" : "mm");
+
+      renderCaliperTable();
+      updateCaliperMatch();
+      updatePinCalc();
+    });
+  });
+
+  // Caliper vs Pin mode toggle
+  document.querySelectorAll("[data-calmode]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const mode = btn.dataset.calmode;
+      document.querySelectorAll("[data-calmode]").forEach(b => b.classList.toggle("active", b === btn));
+      $("calmode-depth").classList.toggle("hidden", mode !== "depth");
+      $("calmode-pin").classList.toggle("hidden", mode !== "pin");
+    });
+  });
+
+  function renderCaliperTable() {
+    const tbody = $("cal-table-body");
+    const rows = [];
+    for (let d = state.minDepth; d <= state.maxDepth; d++) {
+      const mm = state.depthsMm[d] ?? 0;
+      const disp = toDisplayNum(mm);
+      const alt = state.unit === "mm" ? (mm / IN_TO_MM).toFixed(4) + '"' : mm.toFixed(3) + " mm";
+      rows.push(`<tr data-cut-row="${d}">
+        <td><strong>#${d}</strong></td>
+        <td><input type="number" step="any" class="editable-cell" data-depth-edit="${d}" value="${disp}"></td>
+        <td>${alt}</td>
+        <td data-delta-cell="${d}">—</td>
+      </tr>`);
+    }
+    tbody.innerHTML = rows.join("");
+
+    tbody.querySelectorAll("[data-depth-edit]").forEach(inp => {
+      inp.addEventListener("input", () => {
+        const d = parseInt(inp.dataset.depthEdit, 10);
+        const v = parseFloat(inp.value);
+        if (!isNaN(v)) {
+          state.depthsMm[d] = fromDisplayNum(v);
+          updateCaliperMatch();
+        }
+      });
+    });
+  }
+
+  function updateCaliperMatch() {
+    const raw = parseFloat($("cal-meas").value);
+    const tolDisp = parseFloat($("cal-tol").value) || (state.unit === "mm" ? 0.08 : 0.003);
+    const tolMm = fromDisplayNum(Math.abs(tolDisp));
+    if (isNaN(raw)) {
+      $("cal-res-cut").textContent = "—";
+      $("cal-res-nom").textContent = "—";
+      $("cal-res-var").textContent = "—";
+      $("cal-half-alert").classList.add("hidden");
+      return;
+    }
+    const measMm = fromDisplayNum(raw);
+
+    const list = [];
+    for (let d = state.minDepth; d <= state.maxDepth; d++) {
+      const targetMm = state.depthsMm[d] ?? 0;
+      const deltaMm = measMm - targetMm;
+      list.push({ d, targetMm, deltaMm, abs: Math.abs(deltaMm) });
+    }
+    list.sort((a, b) => a.abs - b.abs);
+
+    const best = list[0];
+    const second = list[1];
+    if (!best) return;
+
+    const sign = best.deltaMm >= 0 ? "+" : "";
+    const dispDelta = state.unit === "mm" ? best.deltaMm.toFixed(3) + " mm" : (best.deltaMm / IN_TO_MM).toFixed(4) + '"';
+    $("cal-res-cut").textContent = "#" + best.d;
+    $("cal-res-nom").textContent = fmtUnit(best.targetMm);
+    $("cal-res-var").textContent = sign + dispDelta;
+
+    const varEl = $("cal-res-var");
+    varEl.classList.remove("green", "amber", "red");
+    if (best.abs <= tolMm) {
+      varEl.classList.add("green");
+      $("cal-g-status").textContent = "Within Tolerance";
+    } else if (best.abs <= tolMm * 2) {
+      varEl.classList.add("amber");
+      $("cal-g-status").textContent = "Marginal / Wear";
+    } else {
+      varEl.classList.add("red");
+      $("cal-g-status").textContent = "Out of Tolerance";
+    }
+
+    // Half-cut check
+    const halfEl = $("cal-half-alert");
+    if (second && Math.abs(best.abs - second.abs) <= tolMm * 1.1 && best.abs > tolMm * 0.75) {
+      const low = Math.min(best.d, second.d);
+      const high = Math.max(best.d, second.d);
+      halfEl.textContent = `Half-cut / ambiguous reading between #${low} and #${high}. Consider entering "${low}.5" or "${low}/${high}" in the MACS & Tree tab.`;
+      halfEl.classList.remove("hidden");
+    } else {
+      halfEl.classList.add("hidden");
+    }
+
+    // Gauge position: map [-tol*2.5 .. +tol*2.5] -> [0% .. 100%]
+    const span = Math.max(tolMm * 2.5, 0.01);
+    const pct = Math.max(2, Math.min(98, 50 + (best.deltaMm / span) * 50));
+    $("cal-gauge-marker").style.left = pct + "%";
+
+    // Update table row highlights & deltas
+    document.querySelectorAll("[data-cut-row]").forEach(tr => {
+      const d = parseInt(tr.dataset.cutRow, 10);
+      const item = list.find(x => x.d === d);
+      tr.classList.remove("match-row", "half-row");
+      if (d === best.d) tr.classList.add(best.abs <= tolMm ? "match-row" : "half-row");
+      else if (!halfEl.classList.contains("hidden") && second && d === second.d) tr.classList.add("half-row");
+      const cell = tr.querySelector(`[data-delta-cell="${d}"]`);
+      if (cell && item) {
+        const s = item.deltaMm >= 0 ? "+" : "";
+        cell.textContent = s + (state.unit === "mm" ? item.deltaMm.toFixed(3) + " mm" : (item.deltaMm / IN_TO_MM).toFixed(4) + '"');
+      }
+    });
+  }
+
+  $("cal-meas").addEventListener("input", updateCaliperMatch);
+  $("cal-tol").addEventListener("input", updateCaliperMatch);
+  $("cal-reset-chart").addEventListener("click", () => {
+    applyPreset(state.keywayId, false);
+    toast("Preset chart restored");
+  });
+
+  function nudgeMeas(dir, big) {
+    const step = state.unit === "mm" ? (big ? 0.05 : 0.01) : (big ? 0.005 : 0.001);
+    const dec = state.unit === "mm" ? 3 : 4;
+    const cur = parseFloat($("cal-meas").value) || 0;
+    $("cal-meas").value = (cur + dir * step).toFixed(dec);
+    updateCaliperMatch();
+  }
+  $("cal-nudge-down-lg").addEventListener("click", () => nudgeMeas(-1, true));
+  $("cal-nudge-down-sm").addEventListener("click", () => nudgeMeas(-1, false));
+  $("cal-nudge-up-sm").addEventListener("click", () => nudgeMeas(1, false));
+  $("cal-nudge-up-lg").addEventListener("click", () => nudgeMeas(1, true));
+
+  // Pin Stack Reverse Engineer
+  const PIN_SYSTEMS = {
+    schlage: { baseIn: 0.165, incIn: 0.015, baseCut: 0 },
+    kwikset: { baseIn: 0.172, incIn: 0.023, baseCut: 1 },
+    a2:      { baseIn: 0.210, incIn: 0.0125, baseCut: 0 },
+    auto025: { baseIn: 0.200, incIn: 0.025, baseCut: 1 },
+    auto020: { baseIn: 0.200, incIn: 0.020, baseCut: 1 }
+  };
+  $("pin-system").addEventListener("change", () => {
+    const sys = PIN_SYSTEMS[$("pin-system").value];
+    if (!sys) return;
+    const dec = state.unit === "mm" ? 3 : 4;
+    $("pin-base").value = (state.unit === "mm" ? sys.baseIn * IN_TO_MM : sys.baseIn).toFixed(dec);
+    $("pin-inc").value = (state.unit === "mm" ? sys.incIn * IN_TO_MM : sys.incIn).toFixed(dec);
+    $("pin-base-cut").value = sys.baseCut;
+    updatePinCalc();
+  });
+
+  function updatePinCalc() {
+    const base = parseFloat($("pin-base").value);
+    const inc = parseFloat($("pin-inc").value);
+    const baseCut = parseInt($("pin-base-cut").value, 10) || 0;
+    const bottom = parseFloat($("pin-bottom").value);
+    const masters = $("pin-masters").value.split(",").map(s => parseFloat(s.trim())).filter(n => !isNaN(n) && n > 0);
+    const totalOverride = parseFloat($("pin-total").value);
+    const unitLbl = state.unit === "mm" ? "mm" : '"';
+    const dec = state.unit === "mm" ? 3 : 4;
+
+    if (isNaN(inc) || inc <= 0 || isNaN(base) || isNaN(bottom)) {
+      $("pin-out-total").textContent = "—";
+      $("pin-out-user").textContent = "—";
+      $("pin-out-count").textContent = "—";
+      $("pin-table-body").innerHTML = "";
+      return;
+    }
+
+    const calcTotal = bottom + masters.reduce((a, b) => a + b, 0);
+    const totalStack = !isNaN(totalOverride) ? totalOverride : calcTotal;
+    $("pin-out-total").textContent = totalStack.toFixed(dec) + unitLbl;
+
+    const userRaw = baseCut + (bottom - base) / inc;
+    $("pin-out-user").textContent = "Cut " + Math.round(userRaw) + ` (${userRaw.toFixed(2)})`;
+
+    const shearPoints = [{ label: "Bottom Pin (User Key)", height: bottom }];
+    let cum = bottom;
+    masters.forEach((m, idx) => {
+      cum += m;
+      const isTop = idx === masters.length - 1;
+      shearPoints.push({
+        label: isTop ? `Top Master Shear (B + ${idx + 1}M)` : `Intermediate Master (B + ${idx + 1}M)`,
+        height: cum
+      });
+    });
+
+    $("pin-out-count").textContent = String(shearPoints.length);
+    $("pin-table-body").innerHTML = shearPoints.map(pt => {
+      const cutFloat = baseCut + (pt.height - base) / inc;
+      const cutRound = Math.round(cutFloat);
+      const nomHeight = base + (cutRound - baseCut) * inc;
+      const delta = pt.height - nomHeight;
+      const s = delta >= 0 ? "+" : "";
+      return `<tr class="${Math.abs(delta) <= inc * 0.25 ? "match-row" : "half-row"}">
+        <td>${pt.label}</td>
+        <td>${pt.height.toFixed(dec)}${unitLbl}</td>
+        <td>#${cutRound} (${cutFloat.toFixed(2)})</td>
+        <td>${s}${delta.toFixed(dec)}${unitLbl}</td>
+      </tr>`;
+    }).join("");
+  }
+  ["pin-base", "pin-inc", "pin-base-cut", "pin-bottom", "pin-masters", "pin-total"].forEach(id => {
+    $(id).addEventListener("input", updatePinCalc);
+  });
+
+  /* ============================================================== */
+  /* TAB 3: MACS VALIDATOR & CUTTING-TREE BUILDER                   */
+  /* ============================================================== */
+  function parseCutToken(tok, minD, maxD) {
+    const t = String(tok || "").trim();
+    if (!t || t === "?" || t.toUpperCase() === "X" || t === "*") return { raw: "?", unknown: true, options: rangeInt(minD, maxD) };
+    const slash = t.match(/^(\d+)\s*\/\s*(\d+)$/);
+    if (slash) {
+      const a = parseInt(slash[1], 10), b = parseInt(slash[2], 10);
+      const opts = [a, b].filter((v, i, arr) => v >= minD && v <= maxD && arr.indexOf(v) === i).sort((x, y) => x - y);
+      if (opts.length) return { raw: opts.join("/"), half: true, options: opts };
+    }
+    const num = parseFloat(t);
+    if (!isNaN(num)) {
+      if (!Number.isInteger(num)) {
+        const lo = Math.max(minD, Math.floor(num));
+        const hi = Math.min(maxD, Math.ceil(num));
+        const opts = lo === hi ? [lo] : [lo, hi];
+        return { raw: num.toString(), half: true, options: opts };
+      }
+      if (num >= minD && num <= maxD) {
+        return { raw: String(num), exact: true, options: [num] };
+      }
+    }
+    return { raw: t, invalid: true, options: [] };
+  }
+
+  function rangeInt(a, b) {
+    const arr = [];
+    for (let i = a; i <= b; i++) arr.push(i);
+    return arr;
+  }
+
+  function renderBittingUI() {
+    const grid = $("bitting-grid");
+    grid.innerHTML = state.bitting.map((val, i) => {
+      const parsed = parseCutToken(val, state.minDepth, state.maxDepth);
+      const cls = [
+        "pos-cell",
+        i === state.selectedPos ? "selected" : "",
+        parsed.unknown ? "unknown" : "",
+        parsed.invalid ? "invalid" : ""
+      ].join(" ");
+      return `<div class="${cls}" data-pos="${i}">
+        <span class="pos-num">Pos ${i + 1}</span>
+        <input type="text" class="pos-input" data-pos-input="${i}" value="${val}" aria-label="Position ${i + 1}">
+      </div>`;
+    }).join("");
+
+    grid.querySelectorAll("[data-pos]").forEach(cell => {
+      cell.addEventListener("click", (e) => {
+        const idx = parseInt(cell.dataset.pos, 10);
+        state.selectedPos = idx;
+        grid.querySelectorAll(".pos-cell").forEach((c, j) => c.classList.toggle("selected", j === idx));
+        if (e.target.tagName !== "INPUT") cell.querySelector("input").focus();
+      });
+    });
+
+    grid.querySelectorAll("[data-pos-input]").forEach(inp => {
+      inp.addEventListener("input", () => {
+        const idx = parseInt(inp.dataset.posInput, 10);
+        state.bitting[idx] = inp.value.trim() || "?";
+        validateMacs();
+      });
+      inp.addEventListener("focus", () => {
+        state.selectedPos = parseInt(inp.dataset.posInput, 10);
+        grid.querySelectorAll(".pos-cell").forEach((c, j) => c.classList.toggle("selected", j === state.selectedPos));
+      });
+    });
+  }
+
+  function renderKeypad() {
+    const kp = $("macs-keypad");
+    const btns = [];
+    for (let d = state.minDepth; d <= state.maxDepth; d++) {
+      btns.push(`<button class="btn" type="button" data-kp="${d}">${d}</button>`);
+      if (d < state.maxDepth) btns.push(`<button class="btn btn-sm" type="button" data-kp="${d}.5">${d}.5</button>`);
+    }
+    btns.push(`<button class="btn btn-amber" type="button" data-kp="?">?</button>`);
+    kp.innerHTML = btns.join("");
+
+    kp.querySelectorAll("[data-kp]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (state.selectedPos < 0 || state.selectedPos >= state.spaces) state.selectedPos = 0;
+        state.bitting[state.selectedPos] = btn.dataset.kp;
+        if (state.selectedPos < state.spaces - 1) state.selectedPos++;
+        renderBittingUI();
+        validateMacs();
+        buildTree();
+      });
+    });
+  }
+
+  function validateMacs() {
+    const cells = document.querySelectorAll(".pos-cell");
+    cells.forEach(c => c.classList.remove("invalid"));
+
+    const parsed = state.bitting.map(v => parseCutToken(v, state.minDepth, state.maxDepth));
+    const violations = [];
+
+    for (let i = 0; i < parsed.length; i++) {
+      if (parsed[i].invalid) {
+        violations.push(`Pos ${i + 1}: "${parsed[i].raw}" is outside depth range ${state.minDepth}–${state.maxDepth}`);
+        if (cells[i]) cells[i].classList.add("invalid");
+      }
+    }
+
+    for (let i = 0; i < parsed.length - 1; i++) {
+      const a = parsed[i], b = parsed[i + 1];
+      if (!a.options.length || !b.options.length) continue;
+      if (a.unknown || b.unknown) continue;
+      let anyValid = false;
+      let minJump = Infinity;
+      for (const va of a.options) {
+        for (const vb of b.options) {
+          const j = Math.abs(va - vb);
+          if (j < minJump) minJump = j;
+          if (j <= state.macs) anyValid = true;
+        }
+      }
+      if (!anyValid) {
+        violations.push(`Pos ${i + 1}→${i + 2}: |${a.raw} − ${b.raw}| = ${minJump} > MACS ${state.macs}`);
+        if (cells[i]) cells[i].classList.add("invalid");
+        if (cells[i + 1]) cells[i + 1].classList.add("invalid");
+      }
+    }
+
+    const banner = $("macs-status");
+    if (violations.length) {
+      banner.className = "banner err";
+      banner.textContent = "MACS Violation: " + violations.join("  •  ");
+    } else {
+      const unknownCount = parsed.filter(p => p.unknown).length;
+      const halfCount = parsed.filter(p => p.half).length;
+      banner.className = "banner ok";
+      banner.textContent = `Valid under MACS ${state.macs}. (${unknownCount} unknown, ${halfCount} half-cut)`;
+    }
+    return violations.length === 0;
+  }
+
+  function buildTree() {
+    const parsed = state.bitting.map(v => parseCutToken(v, state.minDepth, state.maxDepth));
+    const listEl = $("tree-list");
+    const sumEl = $("tree-summary");
+
+    if (parsed.some(p => p.invalid || !p.options.length)) {
+      sumEl.className = "banner err";
+      sumEl.textContent = "Fix invalid cut values above before building the cutting tree.";
+      listEl.innerHTML = "";
+      state.lastCandidates = [];
+      return;
+    }
+
+    const MAX_RESULTS = 1000;
+    const results = [];
+    let truncated = false;
+
+    function dfs(idx, cur) {
+      if (results.length >= MAX_RESULTS) { truncated = true; return; }
+      if (idx === parsed.length) {
+        const sum = cur.reduce((a, b) => a + b, 0);
+        results.push({ cuts: cur.slice(), code: cur.join(""), sum });
+        return;
+      }
+      const opts = parsed[idx].options.slice().sort((a, b) => a - b); // shallowest first
+      for (const d of opts) {
+        if (idx > 0 && Math.abs(d - cur[idx - 1]) > state.macs) continue;
+        cur.push(d);
+        dfs(idx + 1, cur);
+        cur.pop();
+        if (truncated) return;
+      }
+    }
+
+    dfs(0, []);
+
+    // Order shallowest-to-deepest progression (sum ascending, then lexicographic)
+    results.sort((a, b) => (a.sum - b.sum) || a.code.localeCompare(b.code));
+    state.lastCandidates = results;
+
+    if (!results.length) {
+      sumEl.className = "banner err";
+      sumEl.textContent = "0 valid bittings match the current pattern and MACS rule.";
+      listEl.innerHTML = "";
+      return;
+    }
+
+    sumEl.className = truncated ? "banner warn" : "banner info";
+    sumEl.textContent = truncated
+      ? `Showing first ${MAX_RESULTS} valid candidates (shallowest→deepest). Narrow more unknown (?) spaces for the complete tree.`
+      : `${results.length} valid candidate bitting${results.length === 1 ? "" : "s"} sorted shallowest-to-deepest. Tap any row to mark tested.`;
+
+    renderTreeList();
+  }
+
+  function renderTreeList() {
+    const listEl = $("tree-list");
+    const items = state.lastCandidates.filter(c => !(state.hideTested && state.testedSet.has(c.code)));
+    if (!items.length) {
+      listEl.innerHTML = `<div style="padding:18px; text-align:center; color:var(--text-dim);">No remaining untested candidates.</div>`;
+      return;
+    }
+    listEl.innerHTML = items.map((c, idx) => {
+      const tested = state.testedSet.has(c.code);
+      return `<div class="tree-item ${tested ? "tested" : ""}" data-code="${c.code}">
+        <span class="tree-idx">#${idx + 1}</span>
+        <span class="tree-code">${c.code}</span>
+        <span class="tree-meta">Depth Σ=${c.sum}</span>
+        <span class="tree-check">${tested ? "✓" : ""}</span>
+      </div>`;
+    }).join("");
+
+    listEl.querySelectorAll(".tree-item").forEach(row => {
+      row.addEventListener("click", () => {
+        const code = row.dataset.code;
+        if (state.testedSet.has(code)) state.testedSet.delete(code);
+        else state.testedSet.add(code);
+        renderTreeList();
+      });
+    });
+  }
+
+  // Config inputs
+  ["macs-spaces", "macs-min", "macs-max", "macs-rule"].forEach(id => {
+    $(id).addEventListener("change", () => {
+      const sp = Math.max(1, Math.min(12, parseInt($("macs-spaces").value, 10) || 8));
+      const mn = Math.max(0, Math.min(9, parseInt($("macs-min").value, 10) || 1));
+      const mx = Math.max(mn + 1, Math.min(10, parseInt($("macs-max").value, 10) || 5));
+      const mc = Math.max(1, Math.min(9, parseInt($("macs-rule").value, 10) || 2));
+      state.spaces = sp;
+      state.minDepth = mn;
+      state.maxDepth = mx;
+      state.macs = mc;
+      $("macs-spaces").value = sp;
+      $("macs-min").value = mn;
+      $("macs-max").value = mx;
+      $("macs-rule").value = mc;
+
+      while (state.bitting.length < sp) state.bitting.push("?");
+      state.bitting = state.bitting.slice(0, sp);
+
+      // Ensure depth map covers new range
+      for (let d = mn; d <= mx; d++) {
+        if (state.depthsMm[d] === undefined) state.depthsMm[d] = +(8.5 - (d - mn) * 0.6).toFixed(3);
+      }
+
+      renderCaliperTable();
+      updateCaliperMatch();
+      renderBittingUI();
+      renderKeypad();
+      validateMacs();
+      buildTree();
+    });
+  });
+
+  $("macs-apply-text").addEventListener("click", () => {
+    const raw = $("macs-quick-text").value.trim();
+    if (!raw) return;
+    const tokens = /[\s,\-]/.test(raw) ? raw.split(/[\s,\-]+/).filter(Boolean) : raw.split("");
+    state.bitting = Array.from({ length: state.spaces }, (_, i) => tokens[i] || "?");
+    renderBittingUI();
+    validateMacs();
+    buildTree();
+  });
+
+  $("macs-demo").addEventListener("click", () => {
+    const span = Math.max(1, state.maxDepth - state.minDepth);
+    state.bitting = Array.from({ length: state.spaces }, (_, i) => {
+      if (i < 2) return "?";
+      if (i === 3 && span >= 2) return `${state.minDepth + 1}.5`;
+      return String(state.minDepth + ((i - 1) % Math.min(3, span + 1)));
+    });
+    state.testedSet.clear();
+    renderBittingUI();
+    validateMacs();
+    buildTree();
+    toast("Loaded door decode progression example");
+  });
+
+  $("macs-clear").addEventListener("click", () => {
+    state.bitting = Array(state.spaces).fill("?");
+    state.selectedPos = 0;
+    state.testedSet.clear();
+    renderBittingUI();
+    validateMacs();
+    buildTree();
+  });
+
+  $("tree-generate").addEventListener("click", () => { validateMacs(); buildTree(); toast("Cutting tree rebuilt"); });
+  $("tree-hide-tested").addEventListener("click", () => {
+    state.hideTested = !state.hideTested;
+    $("tree-hide-tested").textContent = state.hideTested ? "Show All" : "Hide Tested";
+    renderTreeList();
+  });
+  $("tree-copy").addEventListener("click", () => {
+    const items = state.lastCandidates.filter(c => !(state.hideTested && state.testedSet.has(c.code)));
+    if (!items.length) return;
+    copyText(items.map(c => c.code).join("\n"), `Copied ${items.length} bittings`);
+  });
+  $("tree-export").addEventListener("click", () => {
+    if (!state.lastCandidates.length) return;
+    const header = "Order,Bitting,DepthSum,Tested\n";
+    const rows = state.lastCandidates.map((c, i) => `${i + 1},${c.code},${c.sum},${state.testedSet.has(c.code) ? "Yes" : "No"}`).join("\n");
+    const blob = new Blob([header + rows], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `cutting_tree_${state.keywayId}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast("Exported CSV");
+  });
+
+  // Init
+  populateKeywaySelects();
+  convHex.dispatchEvent(new Event("input"));
+  updateSwap();
+  updateXor();
+  updateChecksum();
+  applyPreset("ford_h75", true);
+  updatePinCalc();
+})();
+</script>
+</body>
+</html>
