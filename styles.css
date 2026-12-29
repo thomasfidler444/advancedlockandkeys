@@ -136,7 +136,7 @@ form.req option{color:#111}
 /* Footer */
 .site-footer{background:#070c16;color:#93a4bc;padding:44px 0 96px;font-size:.93rem}
 .foot-grid{display:grid;gap:26px}
-@media(min-width:760px){.foot-grid{grid-template-columns:1.4fr 1fr 1fr}}
+@media(min-width:760px){.foot-grid{grid-template-columns:1.4fr 1fr 1fr 1fr}}
 .site-footer h3{color:#fff;font-size:1rem}
 .site-footer a{color:#c9d5e6;text-decoration:none}
 .site-footer ul{list-style:none;padding:0;margin:0}
