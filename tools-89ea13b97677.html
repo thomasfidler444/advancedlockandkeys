@@ -1003,22 +1003,8 @@
       note: "Verified specs: 8 spaces, Depths 1–5 (1=.354\", 2=.329\", 3=.304\", 4=.279\", 5=.254\", .025\" incr). Door typically holds 6 wafers (1–6 or 2–7).",
       depthsIn: { 1: 0.354, 2: 0.329, 3: 0.304, 4: 0.279, 5: 0.254 }
     },
-    {
-      id: "gm_hu100_8",
-      name: "GM HU100 (8-Cut Laser · Z0001–Z6000)",
-      spaces: 8, min: 1, max: 4, macs: 3,
-      verified: false,
-      note: "NEEDS CHECKING: these depths may not match the published chart for this keyway (flagged against Brandt 2014). Verify with your card or caliper before cutting. Verified depths: 1=.276\", 2=.253\", 3=.225\", 4=.194\" (variable .6/.7/.8 mm incr, right track active). Public MACS listed as None (set to 3 here; adjust freely).",
-      depthsIn: { 1: 0.276, 2: 0.253, 3: 0.225, 4: 0.194 }
-    },
-    {
-      id: "gm_hu100_10",
-      name: "GM HU100 (10-Cut Laser)",
-      spaces: 10, min: 1, max: 5, macs: 4,
-      verified: false,
-      note: "NEEDS CHECKING: these depths may not match the published chart for this keyway (flagged against Brandt 2014). Verify with your card or caliper before cutting. Verified depths: 1=.292\", 2=.272\", 3=.253\", 4=.233\", 5=.214\" (.0197\" / 0.5 mm incr). Public MACS listed as None (set to 4 here; adjust freely).",
-      depthsIn: { 1: 0.292, 2: 0.272, 3: 0.253, 4: 0.233, 5: 0.214 }
-    },
+    {"id": "gm_hu100_8", "name": "GM HU100 (8-Cut Laser · Z0001–Z6000)", "spaces": 8, "min": 1, "max": 4, "macs": 3, "verified": true, "note": "Depths 1=.113\", 2=.093\", 3=.074\", 4=.054\" (.0197\" / 0.5 mm incr). Root depth measured from the opposite edge to the active track; Brandt prints these values without marking the reference edge. Uniform-width groove .104\", blade width .250\", tumblers contact the right track only. Brandt publishes one depth table shared by GM HU100 8-cut and 10-cut; Framon also uses the same GM depth rod for both. Published MACS is None; set to 3 to allow every adjacent combination of depths 1–4. Lishi's 8-cut chart gives 1=2.90 mm, 2=2.40 mm, 3=1.90 mm, 4=1.40 mm (about .114\", .094\", .075\", .055\"), which agrees within about .0015\". HPC lists a separate SATURN HIGH SECURITY set (DSD 1210) with the same 8-cut spacing but different depths: 1=.104\", 2=.085\", 3=.065\", 4=.045\"; that entry does not name HU100. The HPC difference is unresolved; check against a known key or depth key before cutting if using HPC machine data. Not for BMW HU100R, which reverses the track. 8 spaces, GM and Saab 2008+, series Z0001–Z6000. Lishi: ignition has the same 8 wafers as the door lock; an ignition key can be produced from the door and trunk locks. Source: High security (sidewinder) key spacings, depths, MACS and Lishi numbers by make, Greg Brandt 2014 (Laser Key Products), printed page 9 (PDF page 10) (Drive file 1tEbmM2XOsPVYdGYAyjMj2fuGKbuVfxky, printed page 9); Lishi 2-in-1 Tools - Technical manual (Sept 2026), PDF pages 101, 103–104 (https://drive.google.com/file/d/1oPU1umEaYIihNbbO32njB5XpHgH9Jao-/view); Framon Sidewinder 2 application chart, high security code series (Drive file 1pAvJotz_2aZloZsiK0kPZ1A4gDdUGG4Y, page 1); HPC depth and spacing list, 1002 sets, by maker, 2014 (Hudson Lock), DSD 1210 SATURN HIGH SECURITY (different values, cited for comparison) (Drive file 1g-Pf5UsRw74b0_WI6IqjFvlOMwyQUv_Y, page 157)", "depthsIn": {"1": 0.113, "2": 0.093, "3": 0.074, "4": 0.054}, "sources": [{"title": "High security (sidewinder) key spacings, depths, MACS and Lishi numbers by make, Greg Brandt 2014 (Laser Key Products), printed page 9 (PDF page 10)", "ref": "Drive file 1tEbmM2XOsPVYdGYAyjMj2fuGKbuVfxky, printed page 9"}, {"title": "Lishi 2-in-1 Tools - Technical manual (Sept 2026), PDF pages 101, 103–104", "ref": "https://drive.google.com/file/d/1oPU1umEaYIihNbbO32njB5XpHgH9Jao-/view"}, {"title": "Framon Sidewinder 2 application chart, high security code series", "ref": "Drive file 1pAvJotz_2aZloZsiK0kPZ1A4gDdUGG4Y, page 1"}, {"title": "HPC depth and spacing list, 1002 sets, by maker, 2014 (Hudson Lock), DSD 1210 SATURN HIGH SECURITY (different values, cited for comparison)", "ref": "Drive file 1g-Pf5UsRw74b0_WI6IqjFvlOMwyQUv_Y, page 157"}]},
+    {"id": "gm_hu100_10", "name": "GM HU100 (10-Cut Laser · V Series)", "spaces": 10, "min": 1, "max": 4, "macs": 3, "verified": true, "note": "Depths 1=.113\", 2=.093\", 3=.074\", 4=.054\" (.0197\" / 0.5 mm incr). Root depth measured from the opposite edge to the active track; Brandt prints these values without marking the reference edge. Uniform-width groove .104\", blade width .250\", tumblers contact the right track only. Brandt publishes one depth table shared by GM HU100 8-cut and 10-cut; Framon also uses the same GM depth rod for both. Published MACS is None; set to 3 to allow every adjacent combination of depths 1–4. Lishi's 8-cut chart gives 1=2.90 mm, 2=2.40 mm, 3=1.90 mm, 4=1.40 mm (about .114\", .094\", .075\", .055\"), which agrees within about .0015\". HPC lists a separate SATURN HIGH SECURITY set (DSD 1210) with the same 8-cut spacing but different depths: 1=.104\", 2=.085\", 3=.065\", 4=.045\"; that entry does not name HU100. The HPC difference is unresolved; check against a known key or depth key before cutting if using HPC machine data. Not for BMW HU100R, which reverses the track. 10 spaces, GM trucks 2014+, Brandt series V0001–V5574 (later Framon and Ilco references list longer V ranges). The previous preset incorrectly allowed depth 5. Source: High security (sidewinder) key spacings, depths, MACS and Lishi numbers by make, Greg Brandt 2014 (Laser Key Products), printed page 9 (PDF page 10) (Drive file 1tEbmM2XOsPVYdGYAyjMj2fuGKbuVfxky, printed page 9); Lishi 2-in-1 Tools - Technical manual (Sept 2026), PDF pages 101, 103–104 (https://drive.google.com/file/d/1oPU1umEaYIihNbbO32njB5XpHgH9Jao-/view); Framon Sidewinder 2 application chart, high security code series (Drive file 1pAvJotz_2aZloZsiK0kPZ1A4gDdUGG4Y, page 1); HPC depth and spacing list, 1002 sets, by maker, 2014 (Hudson Lock), DSD 1210 SATURN HIGH SECURITY (different values, cited for comparison) (Drive file 1g-Pf5UsRw74b0_WI6IqjFvlOMwyQUv_Y, page 157)", "depthsIn": {"1": 0.113, "2": 0.093, "3": 0.074, "4": 0.054}, "sources": [{"title": "High security (sidewinder) key spacings, depths, MACS and Lishi numbers by make, Greg Brandt 2014 (Laser Key Products), printed page 9 (PDF page 10)", "ref": "Drive file 1tEbmM2XOsPVYdGYAyjMj2fuGKbuVfxky, printed page 9"}, {"title": "Lishi 2-in-1 Tools - Technical manual (Sept 2026), PDF pages 101, 103–104", "ref": "https://drive.google.com/file/d/1oPU1umEaYIihNbbO32njB5XpHgH9Jao-/view"}, {"title": "Framon Sidewinder 2 application chart, high security code series", "ref": "Drive file 1pAvJotz_2aZloZsiK0kPZ1A4gDdUGG4Y, page 1"}, {"title": "HPC depth and spacing list, 1002 sets, by maker, 2014 (Hudson Lock), DSD 1210 SATURN HIGH SECURITY (different values, cited for comparison)", "ref": "Drive file 1g-Pf5UsRw74b0_WI6IqjFvlOMwyQUv_Y, page 157"}]},
     {
       id: "honda_hon66",
       name: "Honda HON66 (Laser · 1–6 Depths)",
@@ -1027,14 +1013,7 @@
       note: "Verified specs: Depths 1–6 (1=.312\", 2=.298\", 3=.283\", 4=.269\", 5=.255\", 6=.241\", .0142\" incr), MACS 4. Spaces 1–5 active (some series display 6).",
       depthsIn: { 1: 0.312, 2: 0.298, 3: 0.283, 4: 0.269, 5: 0.255, 6: 0.241 }
     },
-    {
-      id: "toyota_toy48",
-      name: "Toyota / Lexus TOY48 (Laser · Groove Offset)",
-      spaces: 5, min: 1, max: 5, macs: 2,
-      verified: false,
-      note: "NEEDS CHECKING: these depths may not match the published chart for this keyway (flagged against Brandt 2014). Verify with your card or caliper before cutting. Verified groove-cut depths (measured from edge): 1=.024\", 2=.047\", 3=.071\", 4=.095\", 5=.118\" (.0236\" / 0.6 mm incr), MACS 2.",
-      depthsIn: { 1: 0.024, 2: 0.047, 3: 0.071, 4: 0.095, 5: 0.118 }
-    },
+    {"id": "toyota_toy48", "name": "Toyota / Lexus TOY48 (Laser · Groove Offset · 40000–49999)", "spaces": 5, "min": 1, "max": 5, "macs": 4, "verified": false, "note": "NEEDS CHECKING: test-cut one before relying on these depths. Depths 1=.052\", 3=.082\", 5=.113\". Groove depth measured from the nearest edge of the blade to the nearest wall of the groove. TOY48 uses only depths 1, 3 and 5: Lishi states there are 3 cut depths, 1, 3 and 5, and Brandt shows the same three, also giving their alternate numbering as (1), (2), (3). Depths 2 and 4 are not valid cuts in this numbering; no values were interpolated. Brandt's .0305\" increment is the step from 1 to 3 and from 3 to 5. 10 cuts: 5 positions on each of two tracks; cut one track at a time. Series 40000–49999, 1998+, blade width .305\". Published MACS is None; set to 4 to allow every adjacent combination. Opposing cuts at the same position cannot both be 5; this calculator does not enforce that. Lishi: doors, ignition and trunk all have 10 wafers. Lishi gives slightly different dimensions: 1=1.25 mm, 3=2.05 mm, 5=2.85 mm (about .049\", .081\", .112\"); values here follow Brandt. Source: High security (sidewinder) key spacings, depths, MACS and Lishi numbers by make, Greg Brandt 2014 (Laser Key Products), printed page 2 (PDF page 3) (Drive file 1tEbmM2XOsPVYdGYAyjMj2fuGKbuVfxky, printed page 2); Lishi 2-in-1 Tools - Technical manual (Sept 2026), PDF pages 111, 116–117 (https://drive.google.com/file/d/1oPU1umEaYIihNbbO32njB5XpHgH9Jao-/view); Framon Sidewinder 2 application chart, high security code series (Drive file 1pAvJotz_2aZloZsiK0kPZ1A4gDdUGG4Y, page 1)", "depthsIn": {"1": 0.052, "3": 0.082, "5": 0.113}, "sources": [{"title": "High security (sidewinder) key spacings, depths, MACS and Lishi numbers by make, Greg Brandt 2014 (Laser Key Products), printed page 2 (PDF page 3)", "ref": "Drive file 1tEbmM2XOsPVYdGYAyjMj2fuGKbuVfxky, printed page 2"}, {"title": "Lishi 2-in-1 Tools - Technical manual (Sept 2026), PDF pages 111, 116–117", "ref": "https://drive.google.com/file/d/1oPU1umEaYIihNbbO32njB5XpHgH9Jao-/view"}, {"title": "Framon Sidewinder 2 application chart, high security code series", "ref": "Drive file 1pAvJotz_2aZloZsiK0kPZ1A4gDdUGG4Y, page 1"}], "depthSet": [1, 3, 5]},
     {"id": "gm_b106", "name": "GM B106 (10-Cut Edge · Circle+ / PK3 · G0000–G3631)", "spaces": 10, "min": 1, "max": 5, "macs": 2, "verified": true, "note": "10 spaces, depths 1–5 (1=.327\", 2=.306\", 3=.286\", 4=.265\", 5=.245\", .020–.021\" incr). HPC depth set \"SATURN 2003+\" (DSD 263), which HPC maps to the 2003+ Saturn Ion, 2005+ Cobalt, 2004+ Malibu, 2006+ Impala Circle+, 2005+ Buick LaCrosse/Allure and 2007+ GM trucks; Ilco lists those as B106 / B111-PT with service key B106-P, series G0000–G3631. Root depth measured from the back (uncut) edge of the blade, same convention as the Ford H75 preset. Replaces the earlier template values. MACS is not printed on the HPC depth chart; set to 2 as a working value, adjust if your reference differs. Source: HPC depth and spacing list, 1002 sets, by maker, 2014 (Hudson Lock), in Key codes (Drive file 1g-Pf5UsRw74b0_WI6IqjFvlOMwyQUv_Y, DSD 263 SATURN 2003+, page 157); HPC-vehicle-to-depths-table.csv (Key codes/Tables and index), HPC vehicle-to-depth-set mapping (Drive file 1kgh3a9Gh55lOJxN5nR2pC2LNVdYBZzvC); Ilco 2024 Auto and Truck Key Blank Reference, in Key codes (blank, code series and card per vehicle) (Drive file 1zDWVOMcURuv2ik8pahZHn37OYClZYADB)", "depthsIn": {"1": 0.327, "2": 0.306, "3": 0.286, "4": 0.265, "5": 0.245}, "sources": [{"title": "HPC depth and spacing list, 1002 sets, by maker, 2014 (Hudson Lock), in Key codes", "ref": "Drive file 1g-Pf5UsRw74b0_WI6IqjFvlOMwyQUv_Y, DSD 263 SATURN 2003+, page 157"}, {"title": "HPC-vehicle-to-depths-table.csv (Key codes/Tables and index), HPC vehicle-to-depth-set mapping", "ref": "Drive file 1kgh3a9Gh55lOJxN5nR2pC2LNVdYBZzvC"}, {"title": "Ilco 2024 Auto and Truck Key Blank Reference, in Key codes (blank, code series and card per vehicle)", "ref": "Drive file 1zDWVOMcURuv2ik8pahZHn37OYClZYADB"}]},
     {"id": "gm_b111", "name": "GM B111 (10-Cut Edge · Circle+ transponder · G0000–G3631)", "spaces": 10, "min": 1, "max": 5, "macs": 2, "verified": true, "note": "B111-PT is the transponder key; Ilco lists its service key as B106-P, series G0000–G3631, so it uses the B106 cuts. 10 spaces, depths 1–5 (1=.327\", 2=.306\", 3=.286\", 4=.265\", 5=.245\"). HPC depth set \"SATURN 2003+\" (DSD 263). Root depth measured from the back (uncut) edge of the blade, same convention as the Ford H75 preset. MACS is not printed on the HPC depth chart; set to 2 as a working value, adjust if your reference differs. Source: HPC depth and spacing list, 1002 sets, by maker, 2014 (Hudson Lock), in Key codes (Drive file 1g-Pf5UsRw74b0_WI6IqjFvlOMwyQUv_Y, DSD 263 SATURN 2003+, page 157); HPC-vehicle-to-depths-table.csv (Key codes/Tables and index), HPC vehicle-to-depth-set mapping (Drive file 1kgh3a9Gh55lOJxN5nR2pC2LNVdYBZzvC); Ilco 2024 Auto and Truck Key Blank Reference, in Key codes (blank, code series and card per vehicle) (Drive file 1zDWVOMcURuv2ik8pahZHn37OYClZYADB)", "depthsIn": {"1": 0.327, "2": 0.306, "3": 0.286, "4": 0.265, "5": 0.245}, "sources": [{"title": "HPC depth and spacing list, 1002 sets, by maker, 2014 (Hudson Lock), in Key codes", "ref": "Drive file 1g-Pf5UsRw74b0_WI6IqjFvlOMwyQUv_Y, DSD 263 SATURN 2003+, page 157"}, {"title": "HPC-vehicle-to-depths-table.csv (Key codes/Tables and index), HPC vehicle-to-depth-set mapping", "ref": "Drive file 1kgh3a9Gh55lOJxN5nR2pC2LNVdYBZzvC"}, {"title": "Ilco 2024 Auto and Truck Key Blank Reference, in Key codes (blank, code series and card per vehicle)", "ref": "Drive file 1zDWVOMcURuv2ik8pahZHn37OYClZYADB"}]},
     {"id": "gm_b102", "name": "GM B102 (10-Cut Edge · sidebar · S000A–S999K)", "spaces": 10, "min": 1, "max": 4, "macs": 2, "verified": true, "note": "10 spaces, depths 1–4 (1=.315\", 2=.290\", 3=.265\", 4=.240\", .025\" incr). HPC depth set \"GM MODULAR - 94+\" (DSD 259), mapped by HPC to 1995–2006 Silverado/Sierra/Tahoe/Suburban/Yukon and similar; Ilco lists 1999/2000–2006 GM trucks as P1113/B102, series S000A–S999K (card 567). Root depth measured from the back (uncut) edge of the blade, same convention as the Ford H75 preset. MACS is not printed on the HPC depth chart; set to 2 as a working value, adjust if your reference differs. Source: HPC depth and spacing list, 1002 sets, by maker, 2014 (Hudson Lock), in Key codes (Drive file 1g-Pf5UsRw74b0_WI6IqjFvlOMwyQUv_Y, DSD 259 GM MODULAR - 94+, page 62); HPC-vehicle-to-depths-table.csv (Key codes/Tables and index), HPC vehicle-to-depth-set mapping (Drive file 1kgh3a9Gh55lOJxN5nR2pC2LNVdYBZzvC); Ilco 2024 Auto and Truck Key Blank Reference, in Key codes (blank, code series and card per vehicle) (Drive file 1zDWVOMcURuv2ik8pahZHn37OYClZYADB)", "depthsIn": {"1": 0.315, "2": 0.29, "3": 0.265, "4": 0.24}, "sources": [{"title": "HPC depth and spacing list, 1002 sets, by maker, 2014 (Hudson Lock), in Key codes", "ref": "Drive file 1g-Pf5UsRw74b0_WI6IqjFvlOMwyQUv_Y, DSD 259 GM MODULAR - 94+, page 62"}, {"title": "HPC-vehicle-to-depths-table.csv (Key codes/Tables and index), HPC vehicle-to-depth-set mapping", "ref": "Drive file 1kgh3a9Gh55lOJxN5nR2pC2LNVdYBZzvC"}, {"title": "Ilco 2024 Auto and Truck Key Blank Reference, in Key codes (blank, code series and card per vehicle)", "ref": "Drive file 1zDWVOMcURuv2ik8pahZHn37OYClZYADB"}]},
@@ -1078,6 +1057,7 @@
     spaces: 8,
     minDepth: 1,
     maxDepth: 5,
+    depthSet: null,
     macs: 2,
     depthsMm: {},
     bitting: ["?", "?", "3", "1", "2", "4", "2", "1"],
@@ -1359,16 +1339,25 @@
     $("macs-keyway").innerHTML = opts;
   }
 
+  function allowedDepths() {
+    if (state.depthSet) return state.depthSet.slice();
+    const arr = [];
+    for (let d = state.minDepth; d <= state.maxDepth; d++) arr.push(d);
+    return arr;
+  }
+
   function applyPreset(id, resetBitting = false) {
     const p = PRESETS.find(x => x.id === id) || PRESETS[0];
     state.keywayId = p.id;
     state.spaces = p.spaces;
     state.minDepth = p.min;
     state.maxDepth = p.max;
+    state.depthSet = (p.id !== "custom" && Array.isArray(p.depthSet) && p.depthSet.length) ? p.depthSet.slice() : null;
     state.macs = p.macs;
     state.depthsMm = {};
-    for (let d = p.min; d <= p.max; d++) {
+    for (const d of allowedDepths()) {
       const valIn = p.depthsIn[d];
+      if (state.depthSet && typeof valIn !== "number") continue;
       state.depthsMm[d] = (typeof valIn === "number") ? +(valIn * IN_TO_MM).toFixed(3) : +( (8.5 - (d - p.min) * 0.6).toFixed(3) );
     }
 
@@ -1386,7 +1375,7 @@
     $("macs-spec-note").innerHTML = pill + p.note;
 
     // Seed caliper measurement near cut 2 for immediate live readout
-    const sampleCut = Math.min(p.max, p.min + 1);
+    const sampleCut = state.depthSet ? state.depthSet[Math.min(1, state.depthSet.length - 1)] : Math.min(p.max, p.min + 1);
     const seedMm = state.depthsMm[sampleCut] || 6.0;
     $("cal-meas").value = state.unit === "mm" ? seedMm.toFixed(2) : (seedMm / IN_TO_MM).toFixed(3);
 
@@ -1394,6 +1383,7 @@
     if (resetBitting) {
       state.bitting = Array.from({ length: state.spaces }, (_, i) => {
         if (i < 2) return "?";
+        if (state.depthSet) return String(state.depthSet[(i * 2) % state.depthSet.length]);
         const span = Math.max(1, state.maxDepth - state.minDepth);
         return String(state.minDepth + ((i * 2) % (span + 1)));
       });
@@ -1474,7 +1464,7 @@
   function renderCaliperTable() {
     const tbody = $("cal-table-body");
     const rows = [];
-    for (let d = state.minDepth; d <= state.maxDepth; d++) {
+    for (const d of allowedDepths()) {
       const mm = state.depthsMm[d] ?? 0;
       const disp = toDisplayNum(mm);
       const alt = state.unit === "mm" ? (mm / IN_TO_MM).toFixed(4) + '"' : mm.toFixed(3) + " mm";
@@ -1513,7 +1503,7 @@
     const measMm = fromDisplayNum(raw);
 
     const list = [];
-    for (let d = state.minDepth; d <= state.maxDepth; d++) {
+    for (const d of allowedDepths()) {
       const targetMm = state.depthsMm[d] ?? 0;
       const deltaMm = measMm - targetMm;
       list.push({ d, targetMm, deltaMm, abs: Math.abs(deltaMm) });
@@ -1548,7 +1538,9 @@
     if (second && Math.abs(best.abs - second.abs) <= tolMm * 1.1 && best.abs > tolMm * 0.75) {
       const low = Math.min(best.d, second.d);
       const high = Math.max(best.d, second.d);
-      halfEl.textContent = `Half-cut / ambiguous reading between #${low} and #${high}. Consider entering "${low}.5" or "${low}/${high}" in the MACS & Tree tab.`;
+      halfEl.textContent = state.depthSet
+        ? `Ambiguous reading between #${low} and #${high}. Consider entering "${low}/${high}" in the MACS & Tree tab.`
+        : `Half-cut / ambiguous reading between #${low} and #${high}. Consider entering "${low}.5" or "${low}/${high}" in the MACS & Tree tab.`;
       halfEl.classList.remove("hidden");
     } else {
       halfEl.classList.add("hidden");
@@ -1671,7 +1663,22 @@
   /* ============================================================== */
   function parseCutToken(tok, minD, maxD) {
     const t = String(tok || "").trim();
-    if (!t || t === "?" || t.toUpperCase() === "X" || t === "*") return { raw: "?", unknown: true, options: rangeInt(minD, maxD) };
+    if (!t || t === "?" || t.toUpperCase() === "X" || t === "*") return { raw: "?", unknown: true, options: state.depthSet ? allowedDepths() : rangeInt(minD, maxD) };
+    if (state.depthSet) {
+      const allowed = allowedDepths();
+      const parts = t.match(/^(\d+)\s*\/\s*(\d+)$/);
+      const values = parts ? [parseInt(parts[1], 10), parseInt(parts[2], 10)] : [parseFloat(t)];
+      const unused = values.find(v => Number.isFinite(v) && v >= minD && v <= maxD && !allowed.includes(v));
+      if (unused !== undefined) {
+        return { raw: t, invalid: true, options: [], message: `depth ${unused} is not used on this keyway (allowed: ${allowed.join(", ")})` };
+      }
+      if (values.some(v => !Number.isInteger(v) || !allowed.includes(v))) {
+        return { raw: t, invalid: true, options: [] };
+      }
+      const opts = [...new Set(values)].sort((a, b) => a - b);
+      if (parts) return { raw: opts.join("/"), half: true, options: opts };
+      return { raw: String(opts[0]), exact: true, options: opts };
+    }
     const slash = t.match(/^(\d+)\s*\/\s*(\d+)$/);
     if (slash) {
       const a = parseInt(slash[1], 10), b = parseInt(slash[2], 10);
@@ -1740,9 +1747,9 @@
   function renderKeypad() {
     const kp = $("macs-keypad");
     const btns = [];
-    for (let d = state.minDepth; d <= state.maxDepth; d++) {
+    for (const d of allowedDepths()) {
       btns.push(`<button class="btn" type="button" data-kp="${d}">${d}</button>`);
-      if (d < state.maxDepth) btns.push(`<button class="btn btn-sm" type="button" data-kp="${d}.5">${d}.5</button>`);
+      if (!state.depthSet && d < state.maxDepth) btns.push(`<button class="btn btn-sm" type="button" data-kp="${d}.5">${d}.5</button>`);
     }
     btns.push(`<button class="btn btn-amber" type="button" data-kp="?">?</button>`);
     kp.innerHTML = btns.join("");
@@ -1768,7 +1775,9 @@
 
     for (let i = 0; i < parsed.length; i++) {
       if (parsed[i].invalid) {
-        violations.push(`Pos ${i + 1}: "${parsed[i].raw}" is outside depth range ${state.minDepth}–${state.maxDepth}`);
+        violations.push(parsed[i].message
+          ? `Pos ${i + 1}: ${parsed[i].message}`
+          : `Pos ${i + 1}: "${parsed[i].raw}" is outside depth range ${state.minDepth}–${state.maxDepth}`);
         if (cells[i]) cells[i].classList.add("invalid");
       }
     }
@@ -1898,6 +1907,7 @@
       state.spaces = sp;
       state.minDepth = mn;
       state.maxDepth = mx;
+      if (id === "macs-min" || id === "macs-max") state.depthSet = null;
       state.macs = mc;
       $("macs-spaces").value = sp;
       $("macs-min").value = mn;
@@ -1908,7 +1918,7 @@
       state.bitting = state.bitting.slice(0, sp);
 
       // Ensure depth map covers new range
-      for (let d = mn; d <= mx; d++) {
+      for (const d of allowedDepths()) {
         if (state.depthsMm[d] === undefined) state.depthsMm[d] = +(8.5 - (d - mn) * 0.6).toFixed(3);
       }
 
@@ -1935,6 +1945,7 @@
     const span = Math.max(1, state.maxDepth - state.minDepth);
     state.bitting = Array.from({ length: state.spaces }, (_, i) => {
       if (i < 2) return "?";
+      if (state.depthSet) return String(state.depthSet[(i - 1) % Math.min(3, state.depthSet.length)]);
       if (i === 3 && span >= 2) return `${state.minDepth + 1}.5`;
       return String(state.minDepth + ((i - 1) % Math.min(3, span + 1)));
     });
